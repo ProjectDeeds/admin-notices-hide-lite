@@ -4,7 +4,7 @@ Author URI: https://bendishler.com
 Tags: admin notices, hide notices
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,11 +13,13 @@ Lightweight plugin to hide admin notices, with a settings page and temporary too
 
 == Description ==
 
-Admin Notices Hide Lite hides admin notices with a small stylesheet loaded only on its settings page and no JavaScript.
+Admin Notices Hide Lite uses no JavaScript. Configure it under Settings > Hide Admin Notices.
 
-Use Settings > Hide Admin Notices to show notices permanently or select a notice-hiding mode. Administrators can also use the toolbar to show notices for one minute. This temporary override applies site-wide.
+To hide standard notice banners across the admin area, clear **Show admin notices**, select **Hide all notices (including WooCommerce screens)** and save. The toolbar can show notices site-wide for one minute.
 
-When WooCommerce is active, both modes preserve notices on WooCommerce settings, status, reports, orders, products and WC Admin screens. They hide notices on other screens. The plugin does not filter individual notices by their source.
+Normal Mode and Show WooCommerce Notices Only both preserve all notices on WooCommerce settings, status, reports, orders, products and WC Admin screens. They do not filter individual notices by source.
+
+The plugin clears WordPress notice hooks and adds inline CSS on screens where hiding is active. The CSS covers standard banners printed directly or added later. Custom plugin panels and editor notifications may still appear.
 
 Hiding notices can also hide security and update warnings. Use **Show admin notices** to restore them permanently.
 
@@ -32,6 +34,10 @@ By default, deleting the plugin keeps your settings for reinstallation. To remov
 3. Open Settings > Hide Admin Notices to configure notice visibility.
 
 == Changelog ==
+
+= 1.1.1 =
+* Hide late registered notices and standard banners printed outside the notice hooks.
+* Add a mode that also hides notices on WooCommerce screens.
 
 = 1.1.0 =
 * Add a per-site choice to keep or remove settings on uninstall and clear the temporary override on deletion.
@@ -53,6 +59,9 @@ By default, deleting the plugin keeps your settings for reinstallation. To remov
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Select Hide all notices to include WooCommerce screens. Existing modes retain their WooCommerce exceptions.
 
 = 1.1.0 =
 Your settings are still kept by default. You can now choose to remove them when deleting the plugin.

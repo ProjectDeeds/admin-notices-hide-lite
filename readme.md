@@ -13,7 +13,11 @@ Upload the plugin folder, activate it, and open Settings > Hide Admin Notices.
 
 ## Notice visibility
 
-The toolbar can show notices site-wide for one minute. When WooCommerce is active, both existing modes preserve notices on WooCommerce screens and hide notices elsewhere. They do not filter individual notices by source.
+To hide standard notice banners across the admin area, clear **Show admin notices**, select **Hide all notices (including WooCommerce screens)** and save. The toolbar can show notices site-wide for one minute.
+
+Normal Mode and Show WooCommerce Notices Only both preserve all notices on WooCommerce settings, status, reports, orders, products and WC Admin screens. They do not filter individual notices by source.
+
+The plugin clears WordPress notice hooks and adds inline CSS on screens where hiding is active. The CSS covers standard banners printed directly or added later. Custom plugin panels and editor notifications may still appear.
 
 Hiding notices can also hide security and update warnings. Use **Show admin notices** to restore them permanently.
 
@@ -28,6 +32,11 @@ WordPress runs `uninstall.php` on deletion. Cleanup removes only `hanl_enabled`,
 Edit admin.css to customize the settings page. The small stylesheet loads only on this page and uses WordPress native controls and buttons.
 
 ## Version History
+
+### 1.1.1
+
+* Hide late registered notices and standard banners printed outside the notice hooks.
+* Add a mode that also hides notices on WooCommerce screens.
 
 ### 1.1.0
 

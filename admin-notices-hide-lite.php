@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Admin Notices Hide Lite
- * Description: Hides admin notices with a settings page and a temporary toolbar toggle, while preserving notices on WooCommerce screens.
- * Version: 1.1.0
+ * Description: Hide admin notices with an optional WooCommerce exception and a temporary toolbar toggle.
+ * Version: 1.1.1
  * Author: Ben Dishler
  * Author URI: https://bendishler.com
  * GitHub Plugin URI: https://github.com/ProjectDeeds/admin-notices-hide-lite
@@ -88,7 +88,7 @@ class HANL_Admin_Notices_Hide_Lite {
 		if ( get_transient( self::TEMP_SHOW ) || '1' === get_option( self::OPTION, '0' ) ) {
 			return false;
 		}
-		if ( ! class_exists( 'WooCommerce' ) ) {
+		if ( 'all' === get_option( self::MODE_OPTION, 'normal' ) || ! class_exists( 'WooCommerce' ) ) {
 			return true;
 		}
 		$screen = get_current_screen();
@@ -109,16 +109,35 @@ class HANL_Admin_Notices_Hide_Lite {
 		if ( false !== strpos( $screen->id, 'wc-admin' ) ) {
 			return false;
 		}
-		// Both existing modes preserve notices on these WooCommerce screens.
+		// Preserve the WooCommerce exceptions for both original modes.
 		return ! in_array( $screen->id, $wc_critical, true );
 	}
 
-	/** Hide notices after the current screen has been initialized. */
+	/** Hide standard banners, including ones printed directly or added by JavaScript. */
 	public function maybe_hide_notices() {
-		if ( $this->should_hide_notices() ) {
-			remove_all_actions( 'admin_notices' );
-			remove_all_actions( 'all_admin_notices' );
+		if ( ! $this->should_hide_notices() ) {
+			return;
 		}
+
+		$this->clear_notice_hooks();
+		// Plugins can register more notices between admin_head and the page body.
+		add_action( 'in_admin_header', array( $this, 'clear_notice_hooks' ), PHP_INT_MAX );
+		?>
+		<style id="hanl-hide-notices">
+			#wpbody-content > :is(.notice, .updated, .error, .update-nag):not(.hanl-saved),
+			#wpbody-content .wrap > :is(.notice, .updated, .error, .update-nag):not(.hanl-saved) {
+				display: none !important;
+			}
+		</style>
+		<?php
+	}
+
+	/** Clear the standard notice hooks for site, network and user dashboards. */
+	public function clear_notice_hooks() {
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'network_admin_notices' );
+		remove_all_actions( 'user_admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
 	}
 
 	/** Register the settings page. */
@@ -141,7 +160,7 @@ class HANL_Admin_Notices_Hide_Lite {
 		if ( $hook_suffix !== $this->settings_hook ) {
 			return;
 		}
-		wp_enqueue_style( 'hanl-admin', plugins_url( 'admin.css', __FILE__ ), array(), '1.1.0' );
+		wp_enqueue_style( 'hanl-admin', plugins_url( 'admin.css', __FILE__ ), array(), '1.1.1' );
 	}
 
 	/** Render and securely save the settings. */
@@ -160,8 +179,8 @@ class HANL_Admin_Notices_Hide_Lite {
 			$enabled = isset( $_POST['hanl_enabled'] ) && is_string( $_POST['hanl_enabled'] ) ? sanitize_text_field( wp_unslash( $_POST['hanl_enabled'] ) ) : '0';
 			$mode    = isset( $_POST['hanl_mode'] ) && is_string( $_POST['hanl_mode'] ) ? sanitize_key( wp_unslash( $_POST['hanl_mode'] ) ) : 'normal';
 			update_option( self::OPTION, '1' === $enabled ? '1' : '0' );
-			update_option( self::MODE_OPTION, in_array( $mode, array( 'normal', 'wc_only' ), true ) ? $mode : 'normal' );
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved.', 'admin-notices-hide-lite' ) . '</p></div>';
+			update_option( self::MODE_OPTION, in_array( $mode, array( 'normal', 'wc_only', 'all' ), true ) ? $mode : 'normal' );
+			echo '<div class="notice notice-success hanl-saved"><p>' . esc_html__( 'Settings saved.', 'admin-notices-hide-lite' ) . '</p></div>';
 		}
 		$enabled = get_option( self::OPTION, '0' );
 		$mode    = get_option( self::MODE_OPTION, 'normal' );
@@ -182,8 +201,12 @@ class HANL_Admin_Notices_Hide_Lite {
             </label><br>
             <label><input type="radio" name="hanl_mode" value="wc_only" <?php checked( $mode, 'wc_only' ); ?>>
                 <?php esc_html_e( 'Show WooCommerce Notices Only', 'admin-notices-hide-lite' ); ?>
+            </label><br>
+            <label><input type="radio" name="hanl_mode" value="all" <?php checked( $mode, 'all' ); ?>>
+                <?php esc_html_e( 'Hide all notices (including WooCommerce screens)', 'admin-notices-hide-lite' ); ?>
             </label>
         </p>
+        <p class="description"><?php esc_html_e( 'Clear “Show admin notices” to use the selected mode. Hiding notices can hide security and update warnings.', 'admin-notices-hide-lite' ); ?></p>
         <h2><?php esc_html_e( 'Uninstall', 'admin-notices-hide-lite' ); ?></h2>
         <p><label>
                 <input type="hidden" name="hanl_keep_settings" value="0">
