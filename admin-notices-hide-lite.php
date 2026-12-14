@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Admin Notices Hide Lite
  * Description: Hides admin notices with a settings page and a temporary toolbar toggle, while preserving notices on WooCommerce screens.
- * Version: 1.0.2
+ * Version: 1.1.0
  * Author: Ben Dishler
  * Author URI: https://bendishler.com
  * GitHub Plugin URI: https://github.com/ProjectDeeds/admin-notices-hide-lite
@@ -10,7 +10,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 6.0
  * Requires PHP: 7.0
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Text Domain: admin-notices-hide-lite
  *
  * @package Admin_Notices_Hide_Lite
@@ -30,6 +30,7 @@ class HANL_Admin_Notices_Hide_Lite {
 	const OPTION      = 'hanl_enabled';
 	const MODE_OPTION = 'hanl_mode';
 	const TEMP_SHOW   = 'hanl_temp_show';
+	const KEEP_OPTION = 'hanl_keep_settings';
 
 	/** Register hooks. */
 	public function __construct() {
@@ -140,7 +141,7 @@ class HANL_Admin_Notices_Hide_Lite {
 		if ( $hook_suffix !== $this->settings_hook ) {
 			return;
 		}
-		wp_enqueue_style( 'hanl-admin', plugins_url( 'admin.css', __FILE__ ), array(), '1.0.2' );
+		wp_enqueue_style( 'hanl-admin', plugins_url( 'admin.css', __FILE__ ), array(), '1.1.0' );
 	}
 
 	/** Render and securely save the settings. */
@@ -150,6 +151,12 @@ class HANL_Admin_Notices_Hide_Lite {
 		}
 		if ( isset( $_POST['hanl_save'] ) ) {
 			check_admin_referer( 'anhl_save_settings' );
+			if ( isset( $_POST['hanl_keep_settings'] ) && is_string( $_POST['hanl_keep_settings'] ) ) {
+				$keep = wp_unslash( $_POST['hanl_keep_settings'] );
+				if ( in_array( $keep, array( '0', '1' ), true ) ) {
+					update_option( self::KEEP_OPTION, $keep, false );
+				}
+			}
 			$enabled = isset( $_POST['hanl_enabled'] ) && is_string( $_POST['hanl_enabled'] ) ? sanitize_text_field( wp_unslash( $_POST['hanl_enabled'] ) ) : '0';
 			$mode    = isset( $_POST['hanl_mode'] ) && is_string( $_POST['hanl_mode'] ) ? sanitize_key( wp_unslash( $_POST['hanl_mode'] ) ) : 'normal';
 			update_option( self::OPTION, '1' === $enabled ? '1' : '0' );
@@ -158,6 +165,7 @@ class HANL_Admin_Notices_Hide_Lite {
 		}
 		$enabled = get_option( self::OPTION, '0' );
 		$mode    = get_option( self::MODE_OPTION, 'normal' );
+		$keep    = get_option( self::KEEP_OPTION, '1' );
 		?>
 <div class="wrap hanl-settings">
     <h1><?php esc_html_e( 'Hide Admin Notices', 'admin-notices-hide-lite' ); ?></h1>
@@ -176,6 +184,13 @@ class HANL_Admin_Notices_Hide_Lite {
                 <?php esc_html_e( 'Show WooCommerce Notices Only', 'admin-notices-hide-lite' ); ?>
             </label>
         </p>
+        <h2><?php esc_html_e( 'Uninstall', 'admin-notices-hide-lite' ); ?></h2>
+        <p><label>
+                <input type="hidden" name="hanl_keep_settings" value="0">
+                <input type="checkbox" name="hanl_keep_settings" value="1" <?php checked( $keep, '1' ); ?>>
+                <?php esc_html_e( 'Keep settings when I delete the plugin', 'admin-notices-hide-lite' ); ?>
+            </label></p>
+        <p class="description"><?php esc_html_e( 'Clear this box and save before deleting the plugin to remove its settings. Deactivation always keeps them.', 'admin-notices-hide-lite' ); ?></p>
         <?php submit_button( __( 'Save', 'admin-notices-hide-lite' ), 'primary', 'hanl_save' ); ?>
     </form>
 </div>

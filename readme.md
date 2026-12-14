@@ -4,7 +4,7 @@ Lightweight WordPress plugin to hide admin notices with a settings page and temp
 
 ## Requirements
 
-* WordPress 6.0 or later; compatibility declared through WordPress 7.1, including 7.1.3.
+* WordPress 6.0 or later, tested through WordPress 7.2.
 * PHP 7.0 or later.
 
 ## Installation
@@ -15,11 +15,24 @@ Upload the plugin folder, activate it, and open Settings > Hide Admin Notices.
 
 The toolbar can show notices site-wide for one minute. When WooCommerce is active, both existing modes preserve notices on WooCommerce screens and hide notices elsewhere. They do not filter individual notices by source.
 
+Hiding notices can also hide security and update warnings. Use **Show admin notices** to restore them permanently.
+
+## Uninstall
+
+By default, deleting the plugin keeps your settings for reinstallation. To remove them, go to Settings > Hide Admin Notices, clear **Keep settings when I delete the plugin**, and save before deleting the plugin through WordPress. Deactivation always keeps settings. Uninstall always clears the one-minute toolbar override. On Multisite, each site's saved preference applies separately.
+
+WordPress runs `uninstall.php` on deletion. Cleanup removes only `hanl_enabled`, `hanl_mode` and `hanl_keep_settings` when requested. The temporary override uses the separate `hanl_temp_show` transient.
+
 ## Styling
 
 Edit admin.css to customize the settings page. The small stylesheet loads only on this page and uses WordPress native controls and buttons.
 
 ## Version History
+
+### 1.1.0
+
+* Add a per-site choice to keep or remove settings on uninstall and clear the temporary override on deletion.
+* Test notice visibility, toolbar actions, settings and uninstall behavior on WordPress 7.2.
 
 ### 1.0.2
 
